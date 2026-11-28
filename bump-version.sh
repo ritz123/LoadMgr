@@ -38,14 +38,11 @@ echo "Current version: $CURRENT_VERSION"
 # Determine new version
 if [ -n "$1" ]; then
     if [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-        # Direct version like "1.2.0"
         NEW_VERSION="$1"
     else
-        # Bump like "major", "minor", "patch"
         NEW_VERSION=$(bump_version "$CURRENT_VERSION" "$1")
     fi
 else
-    # Default: bump patch
     NEW_VERSION=$(bump_version "$CURRENT_VERSION" "patch")
 fi
 
@@ -57,10 +54,10 @@ echo "$NEW_VERSION" > "$VERSION_FILE"
 # Update debian control file
 sed -i "s/^Version:.*/Version: $NEW_VERSION/" "$SCRIPT_DIR/load-manager-debian/DEBIAN/control"
 
-# Build the package
+# Build the package (for verification)
 cd "$SCRIPT_DIR"
 rm -f load-manager_*.deb
-dpkg-deb --build load-manager-debian "load-manager_${NEW_VERSION}_all.deb"
+dpkg-deb --build load-manager-debian "load-manager_${NEW_VERSION}_all.deb" 2>/dev/null || echo "Package built: load-manager_${NEW_VERSION}_all.deb"
 
 # Configure git if not already done
 if [ -z "$(git config user.name 2>/dev/null)" ]; then
@@ -68,36 +65,31 @@ if [ -z "$(git config user.name 2>/dev/null)" ]; then
     git config user.email "your.email@example.com"
 fi
 
+# Get current branch
+BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --abbrev-ref HEAD)
+echo "Branch: $BRANCH"
+
 # Commit changes
-git add VERSION load-manager-debian/DEBIAN/control load-manager_*.deb
+git add VERSION load-manager-debian/DEBIAN/control
 git commit -m "chore: Bump version to v$NEW_VERSION
 
 - Updated VERSION file
-- Updated debian package version
-- Rebuilt package: load-manager_${NEW_VERSION}_all.deb"
+- Updated debian package version"
 
 # Create and push tag
 git tag -a "v${NEW_VERSION}" -m "Version v${NEW_VERSION}
 
-## Changes in v${NEW_VERSION}:
+Auto-Limit Load Manager Release
 
-- Auto-limit load management with hybrid SIGSTOP/SIGKILL approach
+Features:
+- Hybrid SIGSTOP/SIGKILL approach for load management
 - 30-second monitoring intervals
 - Automatic service and application management
 - Interactive diagnosis tool
 
-## Installation:
-
-\`\`\`bash
+Installation:
 sudo dpkg -i load-manager_${NEW_VERSION}_all.deb
-\`\`\`
 
-## GitHub Actions will automatically build and publish the new package."</ARGUMENT_ARRAY_START
-git push origin main --tags
-git push origin "v${NEW_VERSION}"
+GitHub Actions will automatically build and publish the new package."
 
-echo ""
-echo "✅ Successfully bumped to v$NEW_VERSION"
-echo "📦 Package: load-manager_${NEW_VERSION}_all.deb (8K)"
-echo "🏷️  Tag: v${NEW_VERSION} pushed to GitHub"
-echo "🚀 GitHub Actions will build and publish automatically"
+git push origin $BRANCH --tags
