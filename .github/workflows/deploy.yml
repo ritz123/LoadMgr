@@ -42,15 +42,12 @@ jobs:
     - name: Create source archive
       run: |
         PACKAGE_VERSION=${{ steps.version.outputs.version }}
-        tar -czvf load-manager-${PACKAGE_VERSION}.tar.gz \
-          --exclude='*.deb' \
-          --exclude='*.tar.gz' \
-          --exclude='*.log' \
-          --exclude='.git' \
-          --exclude='.gitignore' \
-          --exclude='bump-version.sh' \
-          --exclude='*.log' \
-          .
+        STAGING_DIR="source/load-manager-${PACKAGE_VERSION}"
+        ARCHIVE="load-manager-${PACKAGE_VERSION}.tar.gz"
+
+        mkdir -p "$STAGING_DIR"
+        git archive --format=tar HEAD | tar -xf - -C "$STAGING_DIR"
+        tar -czf "$ARCHIVE" -C source "load-manager-${PACKAGE_VERSION}"
 
     - name: Upload artifacts
       uses: actions/upload-artifact@v4
