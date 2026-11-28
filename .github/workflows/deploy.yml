@@ -1,5 +1,8 @@
 name: Build and Deploy
 
+permissions:
+  contents: write
+
 on:
   push:
     tags:
@@ -29,7 +32,7 @@ jobs:
       run: |
         # Update control file with correct version
         sed -i "s/^Version:.*/Version: ${{ steps.version.outputs.version }}/" load-manager-debian/DEBIAN/control
-        
+
         # Build the package
         cd load-manager-debian
         dpkg-deb --build . ../load-manager_${{ steps.version.outputs.version }}_all.deb
