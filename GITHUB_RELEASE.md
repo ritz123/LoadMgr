@@ -1,11 +1,11 @@
-# 📦 Auto-Limit Load Manager v1.0.0
+# 📦 Auto-Limit Load Manager
 
 ## 🚀 Quick Install
 
 ```bash
 # Install via Debian package
-wget https://github.com/yourusername/load-manager/releases/latest/download/load-manager_1.0.0_all.deb
-sudo dpkg -i load-manager_1.0.0_all.deb
+wget https://github.com/yourusername/load-manager/releases/latest/download/load-manager_*.deb
+sudo dpkg -i load-manager_*.deb
 
 # Or use the install script
 curl -O https://raw.githubusercontent.com/yourusername/load-manager/main/install.sh
@@ -34,8 +34,8 @@ Auto-monitors and manages system load on Linux to prevent freezes.
 
 | Package | Size | Description |
 |---------|------|-------------|
-| `load-manager_1.0.0_all.deb` | 8.0K | Debian/Ubuntu package |
-| `load-manager_1.0.0.tar.gz` | ~15K | Source tarball |
+| `load-manager_*.deb` | 8K | Debian/Ubuntu package |
+| `*.tar.gz` | ~15K | Source tarball |
 | `install.sh` | 4.3K | Self-installation script |
 
 ## 💻 Commands

@@ -16,20 +16,40 @@ jobs:
     - name: Set up Debian packaging
       run: |
         sudo apt-get update
-        sudo apt-get install -y dpkg-dev debhelper
+        sudo apt-get install -y dpkg-dev debhelper bc
+
+    - name: Read version from VERSION file
+      id: version
+      run: |
+        VERSION=$(cat VERSION)
+        echo "version=$VERSION" >> $GITHUB_OUTPUT
+        echo "Package name: load-manager_${VERSION}_all.deb"
 
     - name: Build Debian package
       run: |
+        # Update control file with correct version
+        sed -i "s/^Version:.*/Version: ${{ steps.version.outputs.version }}/" load-manager-debian/DEBIAN/control
+        
+        # Build the package
         cd load-manager-debian
-        dpkg-deb --build . ../load-manager_${GITHUB_REF_NAME#v}_all.deb
+        dpkg-deb --build . ../load-manager_${{ steps.version.outputs.version }}_all.deb
+
+    - name: Verify package
+      run: |
+        ls -lh load-manager_${{ steps.version.outputs.version }}_all.deb
+        dpkg-deb -I load-manager_${{ steps.version.outputs.version }}_all.deb
 
     - name: Create source archive
       run: |
-        tar -czvf load-manager-${GITHUB_REF_NAME#v}.tar.gz \
+        PACKAGE_VERSION=${{ steps.version.outputs.version }}
+        tar -czvf load-manager-${PACKAGE_VERSION}.tar.gz \
           --exclude='*.deb' \
           --exclude='*.tar.gz' \
           --exclude='*.log' \
           --exclude='.git' \
+          --exclude='.gitignore' \
+          --exclude='bump-version.sh' \
+          --exclude='*.log' \
           .
 
     - name: Upload artifacts
@@ -45,10 +65,12 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/')
       uses: softprops/action-gh-release@v1
       with:
-        name: Release ${{ github.ref_name }}
+        name: Release v${{ steps.version.outputs.version }}
         body_path: GITHUB_RELEASE.md
         files: |
           load-manager_*.deb
           load-manager-*.tar.gz
+        draft: false
+        prerelease: false
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
