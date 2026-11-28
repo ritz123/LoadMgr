@@ -1,0 +1,12 @@
+[Unit]
+Description=Load Manager Service
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/load_governor.sh auto
+ExecStartPost=/usr/local/bin/service_limiter.sh stop-heavy
+User=root
+
+[Install]
+WantedBy=multi-user.target

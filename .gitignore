@@ -1,0 +1,13 @@
+# Built packages
+*.deb
+
+# Log files
+/var/log/load-governor.log
+/var/log/service-limiter.log
+*.log
+
+# Temporary files
+/tmp/load_manager_*.pid
+.autostopped_services
+*.swp
+*.swo

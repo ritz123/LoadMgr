@@ -1,0 +1,11 @@
+[Unit]
+Description=Load Monitor Service
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/home/biplab/work/Fun/pc_hangs/load_manager.sh
+User=root
+
+[Install]
+WantedBy=multi-user.target

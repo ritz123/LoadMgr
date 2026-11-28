@@ -1,0 +1,14 @@
+Package: load-manager
+Version: 1.0.0
+Architecture: all
+Maintainer: System Admin <admin@example.com>
+Installed-Size: 100
+Depends: bc, cron, systemd
+Section: admin
+Priority: optional
+Homepage: https://github.com/example/load-manager
+Description: Auto-limit load manager for Linux
+ Auto-monitor and auto-control services when system load is high.
+ Prevents system freezes by automatically stopping heavy background
+ services (snapd, packagekit, bluetooth, etc.) when load exceeds 
+ CPU cores, and restarting them when load returns to normal.

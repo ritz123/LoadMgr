@@ -1,0 +1,3 @@
+#!/bin/bash
+# Auto-Limit Load Manager - Diagnosis Tool
+exec /usr/local/bin/load_governor.sh interactive "$@"

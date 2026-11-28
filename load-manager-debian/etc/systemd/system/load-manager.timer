@@ -1,0 +1,10 @@
+[Unit]
+Description=Load Manager Timer - 30 second checks
+
+[Timer]
+OnCalendar=*:*:00,30
+Persistent=true
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

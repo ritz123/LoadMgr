@@ -1,0 +1,33 @@
+#!/bin/bash
+set -e
+
+# Post-install script for load-manager
+
+# Create log files with correct permissions
+touch /var/log/load-governor.log 2>/dev/null || true
+touch /var/log/service-limiter.log 2>/dev/null || true
+chmod 666 /var/log/load-governor.log 2>/dev/null || true
+chmod 666 /var/log/service-limiter.log 2>/dev/null || true
+
+# Setup cron jobs (30-second checks)
+# Remove any existing load-manager entries first
+(crontab -l 2>/dev/null | grep -v "load-manager\|load_governor\|service_limiter\|load-diagnose\|load-limiter" || true) | crontab - 2>/dev/null || true
+
+# Add new cron entries
+{
+    echo "# Load Manager - Check every 30 seconds"
+    echo "*/1 * * * * /usr/local/bin/load_governor.sh auto && /usr/local/bin/service_limiter.sh stop-heavy >> /var/log/load-governor.log 2>&1"
+    echo "*/1 * * * * sleep 30; /usr/local/bin/load_governor.sh auto && /usr/local/bin/service_limiter.sh stop-heavy >> /var/log/load-governor.log 2>&1"
+    echo "# Restore services when load is normal"
+    echo "*/1 * * * * /usr/local/bin/service_limiter.sh start-essential 2>/dev/null"
+} | crontab -
+
+echo ""
+echo "=== Auto-Limit Load Manager Installed ==="
+echo "Commands available:"
+echo "  load-diagnose     - Interactive diagnosis tool"
+echo "  load-governor     - Auto load management"
+echo "  load-limiter      - Auto service limiting"
+echo ""
+echo "Watch logs: tail -f /var/log/load-governor.log"
+echo "Manual check: load-limiter status"

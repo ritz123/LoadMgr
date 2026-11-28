@@ -1,0 +1,13 @@
+#!/bin/bash
+set -e
+
+# Pre-remove script for load-manager
+
+# Remove cron jobs
+(crontab -l 2>/dev/null | grep -v "load-manager\|load_governor\|service_limiter\|load-diagnose\|load-limiter" || true) | crontab - 2>/dev/null || true
+
+# Remove log files
+rm -f /var/log/load-governor.log 2>/dev/null || true
+rm -f /var/log/service-limiter.log 2>/dev/null || true
+
+exit 0

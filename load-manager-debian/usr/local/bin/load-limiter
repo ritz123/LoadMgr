@@ -1,0 +1,3 @@
+#!/bin/bash
+# Auto-Limit Load Manager - Service Limiter
+exec /usr/local/bin/service_limiter.sh "$@"
