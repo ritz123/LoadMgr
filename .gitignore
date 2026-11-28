@@ -10,4 +10,4 @@
 /tmp/load_manager_*.pid
 .autostopped_services
 *.swp
-*.swo
+*.swo*.deb
