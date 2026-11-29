@@ -4,8 +4,11 @@ After=network.target
 
 [Service]
 Type=oneshot
-ExecStart=/home/biplab/work/Fun/pc_hangs/load_manager.sh
+ExecStart=/home/biplab/work/Fun/pc_hangs/load_governor.sh auto
+ExecStartPost=/home/biplab/work/Fun/pc_hangs/service_limiter.sh stop-heavy
 User=root
+StandardOutput=journal
+StandardError=journal
 
 [Install]
 WantedBy=multi-user.target

@@ -1,8 +1,9 @@
 [Unit]
-Description=Load Monitor Timer - Check every minute
+Description=Load Monitor Timer - Check every 30 seconds
 
 [Timer]
-OnCalendar=*:*:00
+# Run every 30 seconds (at :00 and :30)
+OnCalendar=*:*:00,30
 Persistent=true
 
 [Install]
